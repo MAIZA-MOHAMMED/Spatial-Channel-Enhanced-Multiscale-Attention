@@ -132,7 +132,8 @@ class CBS_FR(nn.Module):
             'reduction_ratio': 16,
             'alpha': 0.5,
             'compression_ratio': 2,
-            'groups': 4,
+            'groups': 8,          # CSL groups G (paper)
+            'cru_groups': 2,      # CRU group number g_c (paper)
             'kernel_size': 3,
             'threshold': 0.5
         }
@@ -147,6 +148,7 @@ class CBS_FR(nn.Module):
             alpha=default_scema_config['alpha'],
             compression_ratio=default_scema_config['compression_ratio'],
             groups=default_scema_config['groups'],
+            cru_groups=default_scema_config['cru_groups'],
             kernel_size=default_scema_config['kernel_size']
         )
         
