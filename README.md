@@ -11,7 +11,7 @@
 ## ✨ Key Features
 
 - **🚀 High Performance**: Achieves state-of-the-art accuracy with significantly fewer parameters
-- **⚡ Lightweight Design**: Reduces parameters by 37.02% and computation by 8.72% compared to YOLOv8n
+- **⚡ Lightweight Design**: Reduces parameters by 36.88% and computation by 8.64% compared to YOLOv8n
 - **🔍 Advanced Attention**: Integrates Spatial-Channel Enhanced Multiscale Attention (SCEMA) module
 - **🌙 Low-Light Robust**: Excellent performance on low-light datasets (ExDark)
 - **🛰️ Dense Scene Capable**: Handles complex scenes with occlusion and scale variation
@@ -23,8 +23,8 @@
 | Model | mAP@50 (ExDark) | Params (M) | GFLOPs | Improvement |
 |-------|----------------|------------|--------|-------------|
 | YOLOv8n | 69.07% | 3.01 | 8.1 | Baseline |
-| **YOLO-SCEMA-n** | **76.44%** | **1.90** | **7.4** | **+7.49% mAP** |
-| YOLOv12n | 75.94% | 2.56 | 6.3 | +6.87% mAP |
+| **YOLO-SCEMA-n** | **76.44%** | **1.90** | **7.4** | **+7.37 pp mAP@50** |
+| YOLOv12n | 75.94% | 2.56 | 6.3 | - |
 
 *Results on ExDark dataset for low-light object detection*
 
