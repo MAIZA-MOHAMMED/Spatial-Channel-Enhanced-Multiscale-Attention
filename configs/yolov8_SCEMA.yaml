@@ -34,7 +34,8 @@ model:
     reduction_ratio: 16
     alpha: 0.5
     compression_ratio: 2
-    groups: 4
+    groups: 8          # CSL groups G
+    cru_groups: 2
     kernel_size: 3
     threshold: 0.5
     
