@@ -2,7 +2,7 @@
 [![PyTorch 1.10+](https://img.shields.io/badge/PyTorch-1.10+-red.svg)](https://pytorch.org/get-started/locally/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**Spatial-Channel Enhanced Multiscale Attention** is a lightweight and efficient object detection model that integrates advanced attention mechanisms into the YOLOv8 architecture. This repository contains the official implementation of our paper:
+**SCEMA** is a lightweight and efficient object detection model that integrates advanced attention mechanisms into the YOLOv8 architecture. This repository contains the official implementation of our paper:
 
 **"Efficient Multiscale Attention with Spatial–Channel Reconstruction for Lightweight Object Detection"**
 
