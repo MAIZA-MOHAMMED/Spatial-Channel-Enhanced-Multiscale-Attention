@@ -1,9 +1,0 @@
-# FYP Vehicle Detection, Roboflow Universe, version 6 (YOLOv8 export):
-# https://universe.roboflow.com/universiti-teknologi-mara-dxtoe/fyp-vehicle-detection/dataset/6
-# 1,638 images: 1,350 train / 270 valid / 18 test. Class labels exactly as in the project.
-path: ./data/FYP
-train: train/images
-val: valid/images
-test: test/images
-names: {0: Car, 1: truck, 2: bus, 3: Bus, 4: Motorcycle, 5: Van, 6: motorbike, 7: Lorry, 8: d_Bus}
-(order of the names must match the class ids of your Roboflow export; check data.yaml of the download)

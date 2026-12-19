@@ -191,28 +191,6 @@ class CrossSpatialLearning(nn.Module):
 # --------------------------------------------------------------------------- #
 # SCEMA (Eq. 1)
 # --------------------------------------------------------------------------- #
-class FeatureRefinement(nn.Module):
-    """
-    Left branch (FR): conv1x1 -> SRU -> spatial att. -> CRU -> channel att.  (= Y).
-    Flags switch individual operators to identity for the ablations of Table 3:
-    `scconv=False` removes SRU+CRU, `cbam=False` removes both CBAM operators.
-    """
-
-    def __init__(self, channels, reduction_ratio=16, alpha=0.5, compression_ratio=2,
-                 kernel_size=3, cru_groups=2, threshold=0.5, scconv=True, cbam=True):
-        super().__init__()
-        self.conv_in = nn.Conv2d(channels, channels, 1)
-        self.sru = SpatialReconstructionUnit(channels, threshold=threshold) if scconv else nn.Identity()
-        self.spatial_att = SpatialAttention(kernel_size=7) if cbam else nn.Identity()
-        self.cru = (ChannelReconstructionUnit(channels, alpha, compression_ratio, cru_groups, kernel_size)
-                    if scconv else nn.Identity())
-        self.channel_att = ChannelAttention(channels, reduction_ratio) if cbam else nn.Identity()
-
-    def forward(self, x):
-        y = self.spatial_att(self.sru(self.conv_in(x)))
-        return self.channel_att(self.cru(y))
-
-
 class SCEMA(nn.Module):
     """
     Spatial-Channel Enhanced Multiscale Attention.
@@ -230,22 +208,26 @@ class SCEMA(nn.Module):
     """
 
     def __init__(self, channels, reduction_ratio=16, alpha=0.5, compression_ratio=2,
-                 groups=8, kernel_size=3, cru_groups=2, threshold=0.5,
-                 scconv=True, csl=True, cbam=True):
+                 groups=8, kernel_size=3, cru_groups=2, threshold=0.5):
         super().__init__()
         self.groups = groups
-        self.use_csl = csl
-        self.fr = FeatureRefinement(channels, reduction_ratio, alpha, compression_ratio,
-                                    kernel_size, cru_groups, threshold, scconv, cbam)
+        # left branch (FR)
+        self.conv_in = nn.Conv2d(channels, channels, 1)
+        self.sru = SpatialReconstructionUnit(channels, threshold=threshold)
+        self.spatial_att = SpatialAttention(kernel_size=7)
+        self.cru = ChannelReconstructionUnit(channels, alpha, compression_ratio, cru_groups, kernel_size)
+        self.channel_att = ChannelAttention(channels, reduction_ratio)
         self.phi = nn.Conv2d(channels, channels, 1)
-        self.csl = CrossSpatialLearning(channels, groups) if csl else None
+        # right branch (CSL)
+        self.csl = CrossSpatialLearning(channels, groups)
 
     def forward(self, x):
         b, c, h, w = x.shape
-        y = self.fr(x)
-        out = x + self.phi(y)                                          # X + phi(Y)
-        if self.csl is None:                                           # CSL removed (ablation)
-            return out
+        y = self.conv_in(x)
+        y = self.spatial_att(self.sru(y))
+        y = self.channel_att(self.cru(y))
+
         a = self.csl(x)                                                # (B, G, H, W)
-        out = out.reshape(b, self.groups, c // self.groups, h, w) * a.unsqueeze(2)   # Eq. (1)
+        out = (x + self.phi(y)).reshape(b, self.groups, c // self.groups, h, w)
+        out = out * a.unsqueeze(2)                                     # broadcast A_g over C/G channels
         return out.reshape(b, c, h, w)

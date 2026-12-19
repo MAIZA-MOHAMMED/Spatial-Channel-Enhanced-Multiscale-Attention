@@ -1,7 +1,0 @@
-# ExDark custom re-split used in the paper (5,891 train / 1,472 test; no validation split).
-# Put images/labels in YOLO format; the lists are in splits/exdark_train.txt and splits/exdark_test.txt.
-path: ./data/ExDark
-train: ../../splits/exdark_train.txt
-val: ../../splits/exdark_test.txt   # no validation split exists; val is only used for per-epoch logging, the last epoch is used
-test: ../../splits/exdark_test.txt
-names: {0: Bicycle, 1: Boat, 2: Bottle, 3: Bus, 4: Car, 5: Cat, 6: Chair, 7: Cup, 8: Dog, 9: Motorbike, 10: People, 11: Table}
