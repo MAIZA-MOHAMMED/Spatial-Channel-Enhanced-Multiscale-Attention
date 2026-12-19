@@ -29,7 +29,7 @@
 
 ## 🏗️ Model Architecture
 
-YOLO-SCEMA introduces a novel **Spatial-Channel Enhanced Multiscale Attention (SCEMA)** module with parallel dual-branch architecture:
+YOLO-SCEMA introduces a novel **Spatial-Channel Enhanced Multiscale Attention** module with parallel dual-branch architecture:
 
 ### Left Branch: Feature Refinement Module
 - **Spatial Reconstruction Unit (SRU)**: Reduces spatial redundancy
