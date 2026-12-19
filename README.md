@@ -16,7 +16,6 @@
 - **🌙 Low-Light Robust**: Excellent performance on low-light datasets (ExDark)
 - **🛰️ Dense Scene Capable**: Handles complex scenes with occlusion and scale variation
 - **🔄 Multi-Scale Fusion**: Effective fusion of features at different scales
-- **📱 Deployment Ready**: Export to TorchScript, ONNX, TensorRT, CoreML, TFLite
 
 ## 📊 Performance Comparison
 
