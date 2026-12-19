@@ -6,7 +6,7 @@
 
 **"Efficient Multiscale Attention with Spatial–Channel Reconstruction for Lightweight Object Detection"**
 
-👥 **Authors**: Mohammed MAIZA, Chahira CHERIF, Samira CHOURAQUI, Abdelmalik TALEB-AHMED
+👥 **Authors**: Dr. Mohammed MAIZA, Dr. Chahira CHERIF, Prof. Samira CHOURAQUI, Prof. Abdelmalik TALEB-AHMED
 
 ## ✨ Key Features
 
