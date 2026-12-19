@@ -37,6 +37,6 @@ YOLO-SCEMA introduces a novel **Spatial-Channel Enhanced Multiscale Attention (S
 - **CBAM Attention**: CBAM spatial attention after the SRU and CBAM channel attention after the CRU
 
 ### Right Branch: Cross Spatial Learning Module
-- **Feature Grouping**: Divides features into semantic groups
+- **Feature Grouping**: Splits channels into G = 8 groups (following EMA)Divides features into semantic groups
 - **Multi-scale Processing**: Parallel 1×1 and 3×3 convolutions
 - **Cross Spatial Learning**: Integrates information across spatial dimensions
