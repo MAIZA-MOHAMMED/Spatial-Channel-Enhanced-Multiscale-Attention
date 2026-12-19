@@ -1,43 +1,48 @@
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![PyTorch 1.10+](https://img.shields.io/badge/PyTorch-1.10+-red.svg)](https://pytorch.org/get-started/locally/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+# YOLO-SCEMA
 
-**YOLO-SCEMA** (Spatial-Channel Enhanced Multiscale Attention) is a lightweight and efficient object detection model that integrates advanced attention mechanisms into the YOLOv8 architecture. This repository contains the official implementation of our paper:
+Official code for **"Efficient Multiscale Attention with Spatial–Channel Reconstruction for Lightweight Object Detection"**
+(M. Maiza, C. Cherif, S. Chouraqui, A. Taleb-Ahmed).
 
-**"Efficient Multiscale Attention with Spatial–Channel Reconstruction for Lightweight Object Detection"**
+SCEMA couples a spatial–channel reconstruction branch (SRU/CRU of SCConv + CBAM operators) with an EMA-style cross-spatial learning branch.
+The branches are fused by multiplicative gating, as in Eq. (1) of the paper:
 
-👥 **Authors**: Mohammed MAIZA, Chahira CHERIF, Samira CHOURAQUI, Abdelmalik TALEB-AHMED
+    X_out = (X + phi(Y)) ⊗ A          (A_g broadcast over the C/G channels of group g)
 
-## ✨ Key Features
+`models/attention.py` implements exactly this (`SCEMA.forward`). YOLO-SCEMA is built on **Ultralytics 8.3** (the version used in the paper).
 
-- **🚀 High Performance**: Achieves state-of-the-art accuracy with significantly fewer parameters
-- **⚡ Lightweight Design**: Reduces parameters by 36.88% and computation by 8.64% compared to YOLOv8n
-- **🔍 Advanced Attention**: Integrates Spatial-Channel Enhanced Multiscale Attention (SCEMA) module
-- **🌙 Low-Light Robust**: Excellent performance on low-light datasets (ExDark)
-- **🛰️ Dense Scene Capable**: Handles complex scenes with occlusion and scale variation
-- **🔄 Multi-Scale Fusion**: Effective fusion of features at different scales
-- **📱 Deployment Ready**: Export to TorchScript, ONNX, TensorRT, CoreML, TFLite
+## Install
+```bash
+pip install -r requirements.txt
+```
 
-## 📊 Performance Comparison
+## Usage
+```bash
+# train with the paper protocol (640, 300 epochs, batch 8, SGD 0.01, cosine, 3 warm-up, seed 0, COCO init)
+python train.py --data datasets/exdark.yaml
+# ablations of Table 3: --variant no_scconv | no_csl | no_cbam | replacement_only
+python val.py --weights runs/detect/scema_full_seed0/weights/last.pt --data datasets/exdark.yaml --split test
+python tools/count_params.py 12        # parameters / GFLOPs of every variant
+```
 
-| Model | mAP@50 (ExDark) | Params (M) | GFLOPs | Improvement |
-|-------|----------------|------------|--------|-------------|
-| YOLOv8n | 69.07% | 3.01 | 8.1 | Baseline |
-| **YOLO-SCEMA-n** | **76.44%** | **1.90** | **7.4** | **+7.37 pp mAP@50** |
-| YOLOv12n | 75.94% | 2.56 | 6.3 | - |
+Layer placement (Fig. 2): stand-alone SCEMA at layers 3 and 10, `C2f_FR` (Bottleneck-FR) at layers 5 and 9, `SPPF_SCEMA` at layer 11; neck and head unchanged (`configs/yolov8n-scema.yaml`).
+COCO weights are copied with an explicit layer-index map (`models/register.py: load_coco_weights`); replaced layers and SCEMA sub-modules are randomly initialised.
 
-*Results on ExDark dataset for low-light object detection*
+## Datasets
+`datasets/*.yaml` for ExDark (custom re-split, lists in `splits/`), VisDrone2019 (test = test-dev, 1,610 images) and FYP.
+FYP is version 6 of the Roboflow project *FYP Vehicle Detection* (1,638 images: 1,350 / 270 / 18; 9 classes). Its test split has only 18 images, so FYP results are indicative only.
 
-## 🏗️ Model Architecture
+## Results reported in the paper (single runs, seed 0, mAP@50 %)
+| Model | ExDark | VisDrone2019 | FYP | Params (M) | GFLOPs |
+|---|---|---|---|---|---|
+| YOLOv8n | 69.07 | 31.74 | 68.01 | 3.01 | 8.1 |
+| YOLOv12n | 75.94 | 34.65 | 68.95 | 2.56 | 6.3 |
+| YOLO-SCEMA | 76.44 | 34.98 | 69.51 | 1.90 | 7.4 |
 
-YOLO-SCEMA introduces a novel **Spatial-Channel Enhanced Multiscale Attention (SCEMA)** module with parallel dual-branch architecture:
+Margins over YOLOv12n are small (0.33–0.56 pp), results are single runs, GFLOPs are higher than YOLOv11n/YOLOv12n, and no latency was measured. See the paper's limitations.
 
-### Left Branch: Feature Refinement Module
-- **Spatial Reconstruction Unit (SRU)**: Reduces spatial redundancy
-- **Channel Reconstruction Unit (CRU)**: Minimizes channel redundancy
-- **CBAM Attention**: Sequential channel and spatial attention
+## Reproducibility status
+- `tools/count_params.py` on this configuration currently gives **3.27 M params / 8.72 GFLOPs** (full) and 3.05 M / 8.16 G (replacement-only), against **1.90 M / 7.4 G** and 1.86 M / 7.0 G in the paper (YOLOv8n with 12 classes: 3.01 M / 8.2 G, matching the paper). The configuration here therefore does not yet reproduce the paper's complexity figures.
+- Code revision used for Tables 2 and 3: _fill in the commit hash / release tag here._
 
-### Right Branch: Cross Spatial Learning Module
-- **Feature Grouping**: Divides features into semantic groups
-- **Multi-scale Processing**: Parallel 1×1 and 3×3 convolutions
-- **Cross Spatial Learning**: Integrates information across spatial dimensions
+## Citation / License
+MIT, see `LICENSE`.
