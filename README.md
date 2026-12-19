@@ -34,7 +34,7 @@ YOLO-SCEMA introduces a novel **Spatial-Channel Enhanced Multiscale Attention (S
 ### Left Branch: Feature Refinement Module
 - **Spatial Reconstruction Unit (SRU)**: Reduces spatial redundancy
 - **Channel Reconstruction Unit (CRU)**: Minimizes channel redundancy
-- **CBAM Attention**: Sequential channel and spatial attention
+- **CBAM Attention**: CBAM spatial attention after the SRU and CBAM channel attention after the CRU
 
 ### Right Branch: Cross Spatial Learning Module
 - **Feature Grouping**: Divides features into semantic groups
